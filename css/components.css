@@ -53,6 +53,13 @@
     border: 1px solid var(--primary-color);
 }
 
+.badge-priority {
+    background: rgba(255, 193, 7, 0.15);
+    color: #ffc107;
+    border: 1px solid #ffc107;
+    font-weight: 700;
+}
+
 .badge-arch {
     background: var(--bg-tertiary);
     color: var(--text-secondary);

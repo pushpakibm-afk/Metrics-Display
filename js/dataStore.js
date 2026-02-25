@@ -10,6 +10,7 @@ class MetricsDataStore {
         this.uniqueSections = new Set();
         this.uniqueSets = new Set();
         this.uniqueArchitectures = new Set();
+        this.uniquePriorities = new Set();
         this.isLoaded = false;
     }
 
@@ -74,10 +75,13 @@ class MetricsDataStore {
             if (row.Section) this.uniqueSections.add(row.Section);
             sets.forEach(set => this.uniqueSets.add(set));
             if (architecture) this.uniqueArchitectures.add(architecture);
+            if (row.Priority) this.uniquePriorities.add(row.Priority);
 
-            return {
+            // Create metric object with core properties
+            const metric = {
                 id: index,
-                sets: sets,
+                sets: sets, // Always an array
+                architecture: architecture,
                 section: row.Section || '',
                 name: row.name || '',
                 description: row.Description || '',
@@ -85,10 +89,23 @@ class MetricsDataStore {
                 graphable: row.Graphable || '',
                 lineChart: row['Line chart'] || '',
                 barChart: row['Bar Chart'] || '',
-                architecture: architecture,
                 // Store original row for export
                 _original: row
             };
+
+            // Add all other CSV columns dynamically
+            for (const [key, value] of Object.entries(row)) {
+                // Skip already processed columns
+                if (['Sets', 'Section', 'name', 'Description', 'Priority', 'Graphable', 'Line chart', 'Bar Chart'].includes(key)) {
+                    continue;
+                }
+                
+                // Use lowercase property names for additional columns
+                const propName = key.toLowerCase().replace(/\s+/g, '');
+                metric[propName] = value || '';
+            }
+
+            return metric;
         });
 
         this.filteredMetrics = [...this.allMetrics];
@@ -143,6 +160,22 @@ class MetricsDataStore {
     }
 
     /**
+     * Get unique priorities
+     * @returns {Array<string>}
+     */
+    getUniquePriorities() {
+        return Array.from(this.uniquePriorities).sort((a, b) => {
+            // Sort numerically if both are numbers
+            const numA = parseInt(a);
+            const numB = parseInt(b);
+            if (!isNaN(numA) && !isNaN(numB)) {
+                return numA - numB;
+            }
+            return String(a).localeCompare(String(b));
+        });
+    }
+
+    /**
      * Get statistics
      * @returns {Object}
      */
@@ -153,6 +186,7 @@ class MetricsDataStore {
             sections: this.uniqueSections.size,
             sets: this.uniqueSets.size,
             architectures: this.uniqueArchitectures.size,
+            priorities: this.uniquePriorities.size,
             withLineChart: this.allMetrics.filter(m => m.lineChart).length,
             withBarChart: this.allMetrics.filter(m => m.barChart).length,
             withDescription: this.allMetrics.filter(m => m.description).length
@@ -178,12 +212,15 @@ class MetricsDataStore {
                     return metric.section.toLowerCase().includes(lowerQuery);
                 case 'description':
                     return metric.description.toLowerCase().includes(lowerQuery);
+                case 'priority':
+                    return metric.priority.toLowerCase().includes(lowerQuery);
                 case 'all':
                 default:
                     return (
                         metric.name.toLowerCase().includes(lowerQuery) ||
                         metric.section.toLowerCase().includes(lowerQuery) ||
                         metric.description.toLowerCase().includes(lowerQuery) ||
+                        metric.priority.toLowerCase().includes(lowerQuery) ||
                         metric.sets.some(set => set.toLowerCase().includes(lowerQuery))
                     );
             }
@@ -208,6 +245,7 @@ class MetricsDataStore {
         this.uniqueSections.clear();
         this.uniqueSets.clear();
         this.uniqueArchitectures.clear();
+        this.uniquePriorities.clear();
         this.isLoaded = false;
     }
 }

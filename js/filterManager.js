@@ -10,7 +10,8 @@ class FilterManager {
             sets: [],
             architecture: '',
             lineChart: false,
-            barChart: false
+            barChart: false,
+            priority: '' // Add priority filter
         };
     }
 
@@ -36,6 +37,14 @@ class FilterManager {
      */
     setArchitecture(architecture) {
         this.activeFilters.architecture = architecture;
+    }
+
+    /**
+     * Set priority filter
+     * @param {string} priority - Priority value
+     */
+    setPriority(priority) {
+        this.activeFilters.priority = priority;
     }
 
     /**
@@ -71,13 +80,26 @@ class FilterManager {
             filtered = this.filterByArchitecture(filtered, this.activeFilters.architecture);
         }
 
+        // Apply priority filter
+        if (this.activeFilters.priority) {
+            filtered = this.filterByPriority(filtered, this.activeFilters.priority);
+        }
+
         // Apply chart type filters
         if (this.activeFilters.lineChart) {
-            filtered = filtered.filter(m => m.lineChart);
+            filtered = filtered.filter(m => {
+                // Check for truthy values, 'Yes', 'TRUE', '1', etc.
+                const value = String(m.lineChart || '').toLowerCase();
+                return value === 'yes' || value === 'true' || value === '1' || value === 'x';
+            });
         }
 
         if (this.activeFilters.barChart) {
-            filtered = filtered.filter(m => m.barChart);
+            filtered = filtered.filter(m => {
+                // Check for truthy values, 'Yes', 'TRUE', '1', etc.
+                const value = String(m.barChart || '').toLowerCase();
+                return value === 'yes' || value === 'true' || value === '1' || value === 'x';
+            });
         }
 
         return filtered;
@@ -118,6 +140,19 @@ class FilterManager {
     }
 
     /**
+     * Filter by priority
+     * @param {Array<Object>} metrics - Metrics to filter
+     * @param {string} priority - Priority value
+     * @returns {Array<Object>}
+     */
+    filterByPriority(metrics, priority) {
+        return metrics.filter(m => {
+            const metricPriority = String(m.priority || '').trim();
+            return metricPriority === priority;
+        });
+    }
+
+    /**
      * Check if any filters are active
      * @returns {boolean}
      */
@@ -126,6 +161,7 @@ class FilterManager {
             this.activeFilters.section !== '' ||
             this.activeFilters.sets.length > 0 ||
             this.activeFilters.architecture !== '' ||
+            this.activeFilters.priority !== '' ||
             this.activeFilters.lineChart ||
             this.activeFilters.barChart
         );
@@ -150,6 +186,10 @@ class FilterManager {
             summary.architecture = this.activeFilters.architecture;
         }
         
+        if (this.activeFilters.priority) {
+            summary.priority = this.activeFilters.priority;
+        }
+        
         if (this.activeFilters.lineChart) {
             summary.lineChart = true;
         }
@@ -169,6 +209,7 @@ class FilterManager {
             section: '',
             sets: [],
             architecture: '',
+            priority: '',
             lineChart: false,
             barChart: false
         };
@@ -182,6 +223,7 @@ class FilterManager {
         if (filters.section) this.activeFilters.section = filters.section;
         if (filters.sets) this.activeFilters.sets = filters.sets;
         if (filters.architecture) this.activeFilters.architecture = filters.architecture;
+        if (filters.priority) this.activeFilters.priority = filters.priority;
         if (filters.lineChart) this.activeFilters.lineChart = filters.lineChart;
         if (filters.barChart) this.activeFilters.barChart = filters.barChart;
     }
@@ -203,6 +245,10 @@ class FilterManager {
         
         if (this.activeFilters.architecture) {
             params.set('arch', this.activeFilters.architecture);
+        }
+        
+        if (this.activeFilters.priority) {
+            params.set('priority', this.activeFilters.priority);
         }
         
         if (this.activeFilters.lineChart) {
@@ -232,6 +278,9 @@ class FilterManager {
         const arch = params.get('arch');
         if (arch) this.activeFilters.architecture = arch;
         
+        const priority = params.get('priority');
+        if (priority) this.activeFilters.priority = priority;
+        
         const lineChart = params.get('lineChart');
         if (lineChart === '1') this.activeFilters.lineChart = true;
         
@@ -248,6 +297,7 @@ class FilterManager {
         if (this.activeFilters.section) count++;
         if (this.activeFilters.sets.length > 0) count++;
         if (this.activeFilters.architecture) count++;
+        if (this.activeFilters.priority) count++;
         if (this.activeFilters.lineChart) count++;
         if (this.activeFilters.barChart) count++;
         return count;

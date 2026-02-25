@@ -92,16 +92,21 @@ class UIController {
         const sectionFilter = document.getElementById('sectionFilter');
         sectionFilter.addEventListener('change', (e) => {
             filterManager.setSection(e.target.value);
-            this.updateDisplay();
-            this.updateURL();
+            this.applyFiltersAndUpdate();
         });
 
         // Architecture filter
         const archFilter = document.getElementById('archFilter');
         archFilter.addEventListener('change', (e) => {
             filterManager.setArchitecture(e.target.value);
-            this.updateDisplay();
-            this.updateURL();
+            this.applyFiltersAndUpdate();
+        });
+
+        // Priority filter
+        const priorityFilter = document.getElementById('priorityFilter');
+        priorityFilter.addEventListener('change', (e) => {
+            filterManager.setPriority(e.target.value);
+            this.applyFiltersAndUpdate();
         });
 
         // Chart type filters
@@ -110,14 +115,12 @@ class UIController {
         
         lineChartFilter.addEventListener('change', (e) => {
             filterManager.setChartTypes(e.target.checked, barChartFilter.checked);
-            this.updateDisplay();
-            this.updateURL();
+            this.applyFiltersAndUpdate();
         });
 
         barChartFilter.addEventListener('change', (e) => {
             filterManager.setChartTypes(lineChartFilter.checked, e.target.checked);
-            this.updateDisplay();
-            this.updateURL();
+            this.applyFiltersAndUpdate();
         });
 
         // Reset filters
@@ -204,6 +207,29 @@ class UIController {
     }
 
     /**
+     * Apply filters and update display
+     */
+    applyFiltersAndUpdate() {
+        const searchQuery = document.getElementById('searchInput').value;
+        const searchMode = document.getElementById('searchMode').value;
+        searchEngine.setMode(searchMode);
+        
+        let results = dataStore.getAllMetrics();
+        
+        // Apply search first
+        if (searchQuery) {
+            results = searchEngine.search(searchQuery, results);
+        }
+        
+        // Then apply filters
+        results = filterManager.applyFilters(results);
+        
+        dataStore.setFilteredMetrics(results);
+        this.updateDisplay();
+        this.updateURL();
+    }
+
+    /**
      * Update display with current filtered metrics
      */
     updateDisplay() {
@@ -255,6 +281,9 @@ class UIController {
         let badges = '';
         if (metric.section) {
             badges += `<span class="badge badge-section">${metric.section}</span>`;
+        }
+        if (metric.priority) {
+            badges += `<span class="badge badge-priority" title="Priority">${metric.priority}</span>`;
         }
         if (metric.architecture) {
             badges += `<span class="badge badge-arch">${metric.architecture}</span>`;
@@ -342,6 +371,17 @@ class UIController {
             option.textContent = arch;
             archFilter.appendChild(option);
         });
+
+        // Populate priority filter
+        const priorityFilter = document.getElementById('priorityFilter');
+        const priorities = dataStore.getUniquePriorities();
+        
+        priorities.forEach(priority => {
+            const option = document.createElement('option');
+            option.value = priority;
+            option.textContent = priority;
+            priorityFilter.appendChild(option);
+        });
     }
 
     /**
@@ -352,8 +392,7 @@ class UIController {
         const selectedSets = Array.from(checkboxes).map(cb => cb.value);
         
         filterManager.setSets(selectedSets);
-        this.updateDisplay();
-        this.updateURL();
+        this.applyFiltersAndUpdate();
     }
 
     /**
@@ -366,6 +405,7 @@ class UIController {
         // Reset UI
         document.getElementById('sectionFilter').value = '';
         document.getElementById('archFilter').value = '';
+        document.getElementById('priorityFilter').value = '';
         document.getElementById('filterLineChart').checked = false;
         document.getElementById('filterBarChart').checked = false;
         
