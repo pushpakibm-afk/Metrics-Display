@@ -2,6 +2,8 @@
 
 A web-based tool for searching, filtering, and exploring NVIDIA Nsight Compute performance metrics. This application provides an intuitive interface to browse through thousands of GPU profiling metrics with advanced search and filtering capabilities.
 
+The site is live in: https://pushpakibm-afk.github.io/Metrics-Display/
+
 ## What It Does
 
 This tool helps you explore NVIDIA Nsight Compute metrics by:
