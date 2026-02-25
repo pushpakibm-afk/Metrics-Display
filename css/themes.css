@@ -1,0 +1,108 @@
+/* ===================================
+   Theme System
+   Dark & Light Themes
+   =================================== */
+
+/* Dark Theme (Default) */
+.theme-dark {
+    --primary-color: #76B900;
+    --primary-hover: #8BD000;
+    --primary-color-alpha: rgba(118, 185, 0, 0.15);
+    
+    --bg-primary: #0E0E0E;
+    --bg-secondary: #1A1A1A;
+    --bg-tertiary: #2C2C2C;
+    
+    --text-primary: #E0E0E0;
+    --text-secondary: #A0A0A0;
+    --text-tertiary: #707070;
+    
+    --border-color: #2C2C2C;
+    --border-hover: #3C3C3C;
+    
+    --accent-color: #00D4AA;
+    --warning-color: #FFB900;
+    --error-color: #FF4444;
+    --success-color: #76B900;
+    
+    --card-bg: #1A1A1A;
+    --card-hover: #242424;
+    
+    --modal-overlay: rgba(0, 0, 0, 0.75);
+}
+
+.theme-dark .app-header {
+    background: rgba(14, 14, 14, 0.95);
+}
+
+.theme-dark .theme-icon-light {
+    display: none;
+}
+
+.theme-dark .theme-icon-dark {
+    display: block;
+}
+
+/* Light Theme */
+.theme-light {
+    --primary-color: #76B900;
+    --primary-hover: #669900;
+    --primary-color-alpha: rgba(118, 185, 0, 0.1);
+    
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F5F5F5;
+    --bg-tertiary: #E8E8E8;
+    
+    --text-primary: #2C2C2C;
+    --text-secondary: #666666;
+    --text-tertiary: #999999;
+    
+    --border-color: #E0E0E0;
+    --border-hover: #CCCCCC;
+    
+    --accent-color: #00B894;
+    --warning-color: #F39C12;
+    --error-color: #E74C3C;
+    --success-color: #76B900;
+    
+    --card-bg: #FFFFFF;
+    --card-hover: #F9F9F9;
+    
+    --modal-overlay: rgba(0, 0, 0, 0.5);
+}
+
+.theme-light {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.theme-light .app-header {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.theme-light .theme-icon-dark {
+    display: none;
+}
+
+.theme-light .theme-icon-light {
+    display: block;
+}
+
+/* Theme transition */
+body {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+* {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 0.3s;
+    transition-timing-function: ease;
+}
+
+/* Prevent transition on page load */
+.no-transition * {
+    transition: none !important;
+}
+
+/* Made with Bob */
